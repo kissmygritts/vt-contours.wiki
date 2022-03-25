@@ -1,3 +1,9 @@
+## Links
+
+- [https://apps.nationalmap.gov/help/documents/TNMAccessAPIDocumentation/TNMAccessAPIDocumentation.pdf](https://apps.nationalmap.gov/help/documents/TNMAccessAPIDocumentation/TNMAccessAPIDocumentation.pdf)
+
+## Example Response
+
 Below is an example response from The National Map API:
 
 The request: `https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-120.335,38.814,-119.775,39.293&datasets=National%20Elevation%20Dataset%20(NED)%201%20arc-second&prodExtents=1%20x%201%20degree`
