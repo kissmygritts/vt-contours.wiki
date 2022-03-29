@@ -32,3 +32,23 @@ Note, that these still exist from the National Seamless contours, granted, at a 
  
 *Note: the last 3 images are of the same general area.*
 
+## Seamless Contours
+
+After many experiments we decided to generate contours by merging DEMs, then contouring. Here are the steps involved:
+
+1. Query the National Map API to get DEMs in the AOI (format URL to point to current).
+2. Use the URLs returned above to create a [`vrt`](https://gdal.org/drivers/raster/vrt.html) (GDAL virtual format).
+3. `gdalwarp` to reproject to EPSG:4326 and change the datatype from real to integer.
+4. `gdal_translate` to convert from meters to feet.
+5. `gdal_contour` to generate 40 foot contours, save as a geopackage (21.5gb).
+    * This produces a rather large file. A few reasons: includes a fid field. This is standard for most shapefiles and other spatial data.
+    * The elevation field uses a real datatype. Since the generated contours are in 40ft increments this can be cast to an integer. (Probably even a small integer, but SQLite doesn't have that datatype). 
+    * Lots, and lots, of vertices for each line!
+6. `ogr2ogr` to remove the fid field, cast elevation to integer data type, and simplify. This file is 5 times smaller (4.7gb)!
+    * Simplification will remove points within a distance (tolerance). The distance provided should be relative to the unit of measure in whatever coordinate reference system the data are projected.
+
+The final file looks like the following (filtered to show 800ft contours so it actually renders). For those that are unaware, Nevada is very mountainous!
+
+![contours-simplified-800ft](https://user-images.githubusercontent.com/8335176/160645986-bf781e82-147d-4c5d-963f-04e5cd4473e2.png)
+
+Not quite finished. The next step is to create actual vector tiles of the contours. Before the tiling, there is one additional step we are considering. [Chaikin smoothing](https://smarx.com/posts/2020/08/chaikin-curves-a-beautifully-simple-algorithm/) ([and here](https://sighack.com/post/chaikin-curves), [here](https://sighack.com/post/chaikin-curves), [and here](http://www.idav.ucdavis.edu/education/CAGDNotes/Chaikins-Algorithm/Chaikins-Algorithm.html)). There doesn't appear to be a good CLI implementation to pipe into our workflow (yet). [PostGIS does provide an implementation](https://postgis.net/docs/ST_ChaikinSmoothing.html). I think we do, ultimately want to store/archive/use this data from a PostGIS database, it might be a good way to implement Chaikin smoothing. *Chaikin smoothing is probably unnecessary, however, even the USGS contour lines appear to be smoothed to some degree*.
